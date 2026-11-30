@@ -40,15 +40,12 @@ export const PRODUCTS: Record<ProductId, Product> = {
     slug: 'tawakkul-hoodie',
     name: 'HOODIE TAWAKKUL',
     subtitle: '',
-    // ПРЕДЗАКАЗ. Партия уже пошита, в пути. Старая цена — зачёркнута.
-    priceKZT: 19990,
-    priceUSD: 44.99,
-    priceRUB: 3790,
-    compareAtKZT: 21990,
-    compareAtUSD: 49,
-    compareAtRUB: 3990,
+    // В НАЛИЧИИ (все размеры). Чтобы снова включить предзаказ: status 'preorder' + compareAt-цены.
+    priceKZT: 21990,
+    priceUSD: 49,
+    priceRUB: 3990,
     sizes: ['S', 'M', 'L', 'XL'],
-    status: 'preorder',
+    status: 'available',
     thumb: '/photos/tawakkul/street-mosque.jpg',
     gallery: [
       '/photos/tawakkul/street-mosque.jpg',
@@ -68,15 +65,12 @@ export const PRODUCTS: Record<ProductId, Product> = {
     slug: 'one-ummah-zip-hoodie',
     name: 'ONE UMMAH ZIP HOODIE',
     subtitle: '',
-    // ПРЕДЗАКАЗ (партия 50 шт., пошив с 14.10.2026). Старая цена — зачёркнута.
-    priceKZT: 19990,
-    priceUSD: 44.99,
-    priceRUB: 3790,
-    compareAtKZT: 21990,
-    compareAtUSD: 49,
-    compareAtRUB: 3990,
+    // В НАЛИЧИИ (все размеры). Чтобы снова включить предзаказ: status 'preorder' + compareAt-цены.
+    priceKZT: 21990,
+    priceUSD: 49,
+    priceRUB: 3990,
     sizes: ['S', 'M', 'L', 'XL'],
-    status: 'preorder',
+    status: 'available',
     thumb: '/photos/IMG_4716.JPG',
     gallery: [
       '/photos/IMG_2515 (3).JPEG',
