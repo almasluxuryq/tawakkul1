@@ -46,6 +46,10 @@ function normalizeStoredItems(raw: unknown): CartItem[] {
     if (typeof e.size !== 'string') continue
     const quantity = typeof e.quantity === 'number' && e.quantity > 0 ? e.quantity : 1
     const color = isColor(e.color) ? e.color : undefined
+    // Убираем из сохранённой корзины размеры, которые уже распроданы
+    const p = PRODUCTS[productId]
+    const out = (color ? p.outOfStock?.[color] : p.soldOutSizes) || []
+    if (out.includes(e.size as Size)) continue
     result.push({ productId, size: e.size as Size, quantity, color })
   }
   return result

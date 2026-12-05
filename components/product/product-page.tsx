@@ -126,7 +126,7 @@ export function ProductPage({ product, tagline, blocks }: ProductPageProps) {
     product.sizes.every((s) => (product.outOfStock?.[c] || []).includes(s))
   const initColor =
     product.colors?.find((c) => !colorFullyOut(c)) ?? product.colors?.[0] ?? null
-  const initOut = (initColor && product.outOfStock?.[initColor]) || []
+  const initOut = (initColor ? product.outOfStock?.[initColor] : product.soldOutSizes) || []
   const preferredSize = product.sizes[1] ?? product.sizes[0]
   const [selectedSize, setSelectedSize] = useState<Size>(
     !initOut.includes(preferredSize)
@@ -203,7 +203,8 @@ export function ProductPage({ product, tagline, blocks }: ProductPageProps) {
       : null
     : null
 
-  const currentOut = (selectedColor && product.outOfStock?.[selectedColor]) || []
+  // Распроданные размеры: по цвету (шорты) или общие (товары без цветов)
+  const currentOut = (selectedColor ? product.outOfStock?.[selectedColor] : product.soldOutSizes) || []
   // Нельзя купить, если выбранный размер этого цвета распродан
   const sizeUnavailable = currentOut.includes(selectedSize)
 

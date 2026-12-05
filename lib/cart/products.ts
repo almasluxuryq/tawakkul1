@@ -25,6 +25,8 @@ export interface Product {
   colors?: Color[]
   /** Per-color list of sizes that are out of stock (cannot be selected / bought). */
   outOfStock?: Partial<Record<Color, Size[]>>
+  /** Sizes that are sold out for products WITHOUT colors. */
+  soldOutSizes?: Size[]
   status: ProductStatus
   preorderDate?: string
   thumb: string
@@ -40,7 +42,7 @@ export const PRODUCTS: Record<ProductId, Product> = {
     slug: 'tawakkul-hoodie',
     name: 'HOODIE TAWAKKUL',
     subtitle: '',
-    // В НАЛИЧИИ (все размеры). Чтобы снова включить предзаказ: status 'preorder' + compareAt-цены.
+    // В НАЛИЧИИ. Чтобы снова включить предзаказ: status 'preorder' + compareAt-цены.
     priceKZT: 21990,
     priceUSD: 49,
     priceRUB: 3990,
@@ -65,12 +67,14 @@ export const PRODUCTS: Record<ProductId, Product> = {
     slug: 'one-ummah-zip-hoodie',
     name: 'ONE UMMAH ZIP HOODIE',
     subtitle: '',
-    // В НАЛИЧИИ (все размеры). Чтобы снова включить предзаказ: status 'preorder' + compareAt-цены.
+    // В НАЛИЧИИ. Чтобы снова включить предзаказ: status 'preorder' + compareAt-цены.
     priceKZT: 21990,
     priceUSD: 49,
     priceRUB: 3990,
     sizes: ['S', 'M', 'L', 'XL'],
     status: 'available',
+    // Размер M распродан
+    soldOutSizes: ['M'],
     thumb: '/photos/IMG_4716.JPG',
     gallery: [
       '/photos/IMG_2515 (3).JPEG',
