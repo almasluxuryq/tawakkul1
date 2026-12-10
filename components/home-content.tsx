@@ -7,6 +7,7 @@ import { StorefrontProducts } from '@/components/sections/storefront-products'
 import { ManifestoSection } from '@/components/sections/manifesto'
 import { BrandPhilosophySection } from '@/components/sections/brand-philosophy'
 import { TelegramDropSection } from '@/components/sections/telegram-drop'
+import { TrustStrip } from '@/components/sections/trust-strip'
 import { CartDrawer } from '@/components/cart/cart-drawer'
 
 /** Общая главная страница — используется на /, /kz, /ru, /eng. */
@@ -16,6 +17,7 @@ export function HomeContent() {
       <Header />
       <main>
         <StorefrontHero />
+        <TrustStrip />
         <StorefrontProducts />
         <ManifestoSection />
         <BrandPhilosophySection />

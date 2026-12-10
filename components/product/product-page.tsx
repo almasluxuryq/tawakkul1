@@ -237,22 +237,30 @@ export function ProductPage({ product, tagline, blocks }: ProductPageProps) {
                   onTouchStart={handleSwipeStart}
                   onTouchEnd={handleSwipeEnd}
                 >
-                  {product.gallery.map((img, i) => (
-                    <div
-                      key={img}
-                      className="absolute inset-0 transition-opacity duration-500"
-                      style={{ opacity: i === activeImage ? 1 : 0, pointerEvents: i === activeImage ? 'auto' : 'none' }}
-                    >
-                      <Image
-                        src={img}
-                        alt={`${product.name} ${i + 1}`}
-                        fill
-                        priority={i === 0}
-                        className="object-contain"
-                        sizes="(max-width: 1024px) 100vw, 50vw"
-                      />
-                    </div>
-                  ))}
+                  {product.gallery.map((img, i) => {
+                    // Грузим только текущее фото и соседние — страница открывается быстрее
+                    const near =
+                      i === activeImage ||
+                      i === (activeImage + 1) % galleryLength ||
+                      i === (activeImage - 1 + galleryLength) % galleryLength
+                    if (!near) return null
+                    return (
+                      <div
+                        key={img}
+                        className="absolute inset-0 transition-opacity duration-500"
+                        style={{ opacity: i === activeImage ? 1 : 0, pointerEvents: i === activeImage ? 'auto' : 'none' }}
+                      >
+                        <Image
+                          src={img}
+                          alt={`${product.name} ${i + 1}`}
+                          fill
+                          priority={i === 0}
+                          className="object-contain"
+                          sizes="(max-width: 1024px) 100vw, 50vw"
+                        />
+                      </div>
+                    )
+                  })}
 
                   {/* Preorder badge */}
                   {isPreorder && (
@@ -288,12 +296,12 @@ export function ProductPage({ product, tagline, blocks }: ProductPageProps) {
                 {galleryLength > 1 && (
                   <div className="flex items-center gap-4">
                     {/* Thumbnails */}
-                    <div className="flex gap-2 flex-1">
+                    <div className="flex gap-2 flex-1 min-w-0 overflow-x-auto hide-scrollbar p-0.5">
                       {product.gallery.map((img, i) => (
                         <button
                           key={img}
                           onClick={() => setActiveImage(i)}
-                          className={`relative flex-1 overflow-hidden bg-neutral-900 transition-all duration-300 ${
+                          className={`relative w-14 sm:w-16 flex-shrink-0 overflow-hidden bg-neutral-900 transition-all duration-300 ${
                             i === activeImage
                               ? 'ring-1 ring-white ring-offset-1 ring-offset-black'
                               : 'opacity-45 hover:opacity-70'

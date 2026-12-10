@@ -22,7 +22,7 @@ export function BrandPhilosophySection() {
             className="relative aspect-[4/5] overflow-hidden order-2 lg:order-1"
           >
             <Image
-              src="/photos/IMG_2527.JPG"
+              src="/photos/tawakkul/snowy-road.jpg"
               alt="Tawakkul brand"
               fill
               className="object-cover"

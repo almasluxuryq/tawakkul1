@@ -38,11 +38,11 @@ export default function AboutPage() {
         <section className="relative">
           <div className="relative h-[52vh] min-h-[360px] w-full overflow-hidden">
             <Image
-              src="/photos/IMG_2527.JPG"
+              src="/photos/tawakkul/street-mosque.jpg"
               alt="TAWAKKUL"
               fill
               priority
-              className="object-cover object-top"
+              className="object-cover object-center"
               sizes="100vw"
             />
             <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/30 to-black" />

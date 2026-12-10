@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useI18n } from '@/lib/i18n/context'
@@ -57,23 +58,29 @@ const CONTACT_LINKS = [
   },
 ]
 
+const NEW_T = {
+  ru: { badge: 'New', text: 'HOODIE TAWAKKUL — в наличии' },
+  kk: { badge: 'New', text: 'HOODIE TAWAKKUL — қоймада бар' },
+  en: { badge: 'New', text: 'HOODIE TAWAKKUL — in stock' },
+} as const
+
 export function StorefrontHero() {
-  const { t } = useI18n()
+  const { t, language } = useI18n()
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden py-24">
       {/* Background */}
       <div className="absolute inset-0">
         <Image
-          src="/photos/new6.jpg"
+          src="/photos/tawakkul/street-dusk.jpg"
           alt=""
           fill
           priority
           className="object-cover object-center"
           sizes="100vw"
         />
-        <div className="absolute inset-0 bg-black/45" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/25 to-black/95" />
+        <div className="absolute inset-0 bg-black/50" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/30 to-black" />
       </div>
 
       {/* Content */}
@@ -106,6 +113,25 @@ export function StorefrontHero() {
           <p className="text-[11px] tracking-[0.28em] uppercase text-white/55">
             {t.hero.subtitle}
           </p>
+        </motion.div>
+
+        {/* Новинка */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.38 }}
+          className="mb-6"
+        >
+          <Link
+            href="/product/tawakkul-hoodie"
+            className="group inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/30 backdrop-blur-sm pl-1.5 pr-4 py-1.5 text-xs text-white/85 hover:border-white/50 hover:text-white transition-colors"
+          >
+            <span className="rounded-full bg-white text-black px-2 py-0.5 text-[10px] font-semibold tracking-[0.12em] uppercase">
+              {NEW_T[language].badge}
+            </span>
+            {NEW_T[language].text}
+            <ChevronRight className="h-3.5 w-3.5 text-white/50 group-hover:translate-x-0.5 transition-transform" />
+          </Link>
         </motion.div>
 
         {/* Contact links */}
