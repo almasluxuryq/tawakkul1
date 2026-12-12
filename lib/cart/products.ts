@@ -73,8 +73,8 @@ export const PRODUCTS: Record<ProductId, Product> = {
     priceRUB: 3990,
     sizes: ['S', 'M', 'L', 'XL'],
     status: 'available',
-    // Размеры S и M распроданы (в наличии L, XL)
-    soldOutSizes: ['S', 'M'],
+    // Размеры S, M и L распроданы (в наличии только XL)
+    soldOutSizes: ['S', 'M', 'L'],
     thumb: '/photos/IMG_4716.JPG',
     gallery: [
       '/photos/IMG_2515 (3).JPEG',
