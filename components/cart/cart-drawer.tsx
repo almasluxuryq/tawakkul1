@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import Image from 'next/image'
 import { X, Minus, Plus, Trash2, ShoppingBag } from 'lucide-react'
 import { useI18n } from '@/lib/i18n/context'
-import { useCart, PRODUCTS } from '@/lib/cart/context'
+import { useCart, PRODUCTS, linePrice, isPreorderLine } from '@/lib/cart/context'
 import { colorLabel } from '@/lib/i18n/pay'
 import { PREORDER_T, preorderNotes } from '@/lib/i18n/preorder'
 import { Button } from '@/components/ui/button'
@@ -30,7 +30,7 @@ export function CartDrawer() {
   const po = PREORDER_T[language]
   const notes = preorderNotes(
     language,
-    items.filter((i) => PRODUCTS[i.productId].status === 'preorder').map((i) => i.productId)
+    items.filter((i) => isPreorderLine(PRODUCTS[i.productId], i.size)).map((i) => i.productId)
   )
   const preorderNote = notes.length > 0 ? (
     <div className="space-y-1.5 text-xs text-white/60 leading-relaxed bg-white/5 border border-white/10 rounded-lg p-3 mb-4">
@@ -128,7 +128,7 @@ export function CartDrawer() {
                             <h3 className="text-sm font-medium truncate">
                               {product.name}
                             </h3>
-                            {product.status === 'preorder' && (
+                            {isPreorderLine(product, item.size) && (
                               <span className="inline-block mt-1 text-[9px] tracking-[0.15em] uppercase border border-white/25 px-1.5 py-0.5 text-white/70">
                                 {po.stickyNote}
                               </span>
@@ -179,7 +179,7 @@ export function CartDrawer() {
                             </button>
                             <span className="text-sm">
                               {formatPrice(
-                                item.quantity * product.priceRUB,
+                                item.quantity * linePrice(product, item.size, 'RUB'),
                                 t.common.price.rub
                               )}
                             </span>
@@ -279,7 +279,7 @@ export function CartDrawer() {
                           {/* Details */}
                           <div className="flex-1 min-w-0">
                             <h3 className="font-medium">{product.name}</h3>
-                            {product.status === 'preorder' && (
+                            {isPreorderLine(product, item.size) && (
                               <span className="inline-block mt-1 text-[9px] tracking-[0.15em] uppercase border border-white/25 px-1.5 py-0.5 text-white/70">
                                 {po.stickyNote}
                               </span>
@@ -330,7 +330,7 @@ export function CartDrawer() {
                             </button>
                             <span className="font-medium">
                               {formatPrice(
-                                item.quantity * product.priceRUB,
+                                item.quantity * linePrice(product, item.size, 'RUB'),
                                 t.common.price.rub
                               )}
                             </span>

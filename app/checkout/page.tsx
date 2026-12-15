@@ -11,7 +11,7 @@ import { z } from 'zod'
 import { useI18n } from '@/lib/i18n/context'
 import { PAY_T, colorLabel } from '@/lib/i18n/pay'
 import { PREORDER_T, preorderNotes } from '@/lib/i18n/preorder'
-import { useCart, PRODUCTS } from '@/lib/cart/context'
+import { useCart, PRODUCTS, linePrice, isPreorderLine } from '@/lib/cart/context'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -66,7 +66,7 @@ export default function CheckoutPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const po = PREORDER_T[language]
   const preorderIds = items
-    .filter((i) => PRODUCTS[i.productId].status === 'preorder')
+    .filter((i) => isPreorderLine(PRODUCTS[i.productId], i.size))
     .map((i) => i.productId)
   const hasPreorder = preorderIds.length > 0
   const notes = preorderNotes(language, preorderIds)
@@ -119,11 +119,11 @@ export default function CheckoutPage() {
             productId: item.productId,
             productName:
               PRODUCTS[item.productId].name +
-              (PRODUCTS[item.productId].status === 'preorder' ? ' · ПРЕДЗАКАЗ' : ''),
+              (isPreorderLine(PRODUCTS[item.productId], item.size) ? ' · ПРЕДЗАКАЗ' : ''),
             size: item.size,
             color: item.color || undefined,
             quantity: item.quantity,
-            priceKZT: item.quantity * PRODUCTS[item.productId].priceKZT,
+            priceKZT: item.quantity * linePrice(PRODUCTS[item.productId], item.size, 'KZT'),
           })),
           totalKZT: totalPriceKZT,
           // В базе USD — целое число; клиенту показываем точную сумму (напр. 44,99 $)
@@ -291,7 +291,7 @@ export default function CheckoutPage() {
                           <div className="flex items-start justify-between gap-2">
                             <h3 className="text-sm font-medium leading-tight">
                               {product.name}
-                              {product.status === 'preorder' && (
+                              {isPreorderLine(product, item.size) && (
                                 <span className="ml-2 align-middle text-[9px] tracking-[0.15em] uppercase border border-white/25 px-1.5 py-0.5 text-white/70">
                                   {po.stickyNote}
                                 </span>
@@ -310,7 +310,7 @@ export default function CheckoutPage() {
                               <span className="text-sm w-5 text-center">{item.quantity}</span>
                               <button type="button" onClick={() => updateQuantity(item.productId, item.size, item.quantity + 1, item.color)} className="w-6 h-6 flex items-center justify-center rounded border border-white/20 text-white/60 hover:border-white/40" aria-label="+"><Plus className="h-3 w-3" /></button>
                             </div>
-                            <span className="text-sm font-medium">{fmt(item.quantity * product.priceRUB, t.common.price.rub)}</span>
+                            <span className="text-sm font-medium">{fmt(item.quantity * linePrice(product, item.size, 'RUB'), t.common.price.rub)}</span>
                           </div>
                         </div>
                       </div>

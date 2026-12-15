@@ -1,10 +1,19 @@
 'use client'
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
-import { PRODUCTS, ProductId, Size, Color, isProductId } from './products'
+import { PRODUCTS, ProductId, Size, Color, isProductId, linePrice, Currency } from './products'
 
-export type { Size, ProductId, Product, Color } from './products'
-export { PRODUCTS, PRODUCT_LIST, getProduct, getProductBySlug, SHORTS_COLOR_IMAGE } from './products'
+export type { Size, ProductId, Product, Color, Currency } from './products'
+export {
+  PRODUCTS,
+  PRODUCT_LIST,
+  getProduct,
+  getProductBySlug,
+  SHORTS_COLOR_IMAGE,
+  linePrice,
+  lineCompareAt,
+  isPreorderLine,
+} from './products'
 
 export interface CartItem {
   productId: ProductId
@@ -116,11 +125,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0)
-  const sumBy = (key: 'priceKZT' | 'priceUSD' | 'priceRUB') =>
-    Math.round(items.reduce((sum, item) => sum + item.quantity * PRODUCTS[item.productId][key], 0) * 100) / 100
-  const totalPriceKZT = sumBy('priceKZT')
-  const totalPriceUSD = sumBy('priceUSD')
-  const totalPriceRUB = sumBy('priceRUB')
+  // Цена считается по размеру: у размеров на предзаказе — своя цена
+  const sumBy = (cur: Currency) =>
+    Math.round(
+      items.reduce((sum, item) => sum + item.quantity * linePrice(PRODUCTS[item.productId], item.size, cur), 0) * 100
+    ) / 100
+  const totalPriceKZT = sumBy('KZT')
+  const totalPriceUSD = sumBy('USD')
+  const totalPriceRUB = sumBy('RUB')
 
   return (
     <CartContext.Provider

@@ -7,7 +7,7 @@ import { CreditCard, MessageCircle, ExternalLink, Send, Package, Copy, Check } f
 import { useI18n } from '@/lib/i18n/context'
 import { PAY_T, colorLabel } from '@/lib/i18n/pay'
 import { PREORDER_T, preorderNotes } from '@/lib/i18n/preorder'
-import { PRODUCTS, ProductId, Color } from '@/lib/cart/context'
+import { PRODUCTS, ProductId, Color, Size, linePrice, isPreorderLine } from '@/lib/cart/context'
 import { Button } from '@/components/ui/button'
 
 interface OrderData {
@@ -140,7 +140,7 @@ export default function CheckoutSuccessPage() {
   const notes = preorderNotes(
     language,
     (order?.items ?? [])
-      .filter((i) => PRODUCTS[i.productId]?.status === 'preorder')
+      .filter((i) => !!PRODUCTS[i.productId] && isPreorderLine(PRODUCTS[i.productId], i.size as Size))
       .map((i) => i.productId)
   )
   const hasPreorder = notes.length > 0
@@ -160,7 +160,7 @@ export default function CheckoutSuccessPage() {
     order.items.forEach((item) => {
       const product = PRODUCTS[item.productId]
       const clr = item.color ? `, ${colorLabel(language, item.color)}` : ''
-      const tag = product.status === 'preorder' ? ` — ${po.msgTag}` : ''
+      const tag = isPreorderLine(product, item.size as Size) ? ` — ${po.msgTag}` : ''
       lines.push(`• ${product.name} (${item.size}${clr}) ×${item.quantity}${tag}`)
     })
     lines.push('')
@@ -278,7 +278,7 @@ export default function CheckoutSuccessPage() {
                     <span className="text-white/70">
                       {product.name} ({item.size}{item.color ? `, ${colorLabel(language, item.color)}` : ''}) ×{item.quantity}
                     </span>
-                    <span className="whitespace-nowrap">{fmt(item.quantity * product.priceRUB, t.common.price.rub)}</span>
+                    <span className="whitespace-nowrap">{fmt(item.quantity * linePrice(product, item.size as Size, 'RUB'), t.common.price.rub)}</span>
                   </div>
                 )
               })}

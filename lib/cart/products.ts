@@ -27,6 +27,11 @@ export interface Product {
   outOfStock?: Partial<Record<Color, Size[]>>
   /** Sizes that are sold out for products WITHOUT colors. */
   soldOutSizes?: Size[]
+  /**
+   * Предзаказ ОТДЕЛЬНЫХ размеров, пока остальные размеры в наличии.
+   * Эти размеры продаются по своей (сниженной) цене; обычная цена товара показывается зачёркнутой.
+   */
+  sizePreorder?: { sizes: Size[]; priceKZT: number; priceRUB: number; priceUSD: number }
   status: ProductStatus
   preorderDate?: string
   thumb: string
@@ -67,14 +72,20 @@ export const PRODUCTS: Record<ProductId, Product> = {
     slug: 'one-ummah-zip-hoodie',
     name: 'ONE UMMAH ZIP HOODIE',
     subtitle: '',
-    // В НАЛИЧИИ. Чтобы снова включить предзаказ: status 'preorder' + compareAt-цены.
+    // XL — В НАЛИЧИИ по обычной цене. S, M, L — распроданы, открыт ПРЕДЗАКАЗ со скидкой.
     priceKZT: 21990,
     priceUSD: 49,
     priceRUB: 3990,
     sizes: ['S', 'M', 'L', 'XL'],
     status: 'available',
-    // Размеры S, M и L распроданы (в наличии только XL)
-    soldOutSizes: ['S', 'M', 'L'],
+    sizePreorder: {
+      sizes: ['S', 'M', 'L'],
+      priceKZT: 19990,
+      priceRUB: 3790,
+      priceUSD: 44.99,
+    },
+    // Чтобы закрыть предзаказ и пометить размеры распроданными — удалите sizePreorder
+    // и верните: soldOutSizes: ['S', 'M', 'L'],
     thumb: '/photos/IMG_4716.JPG',
     gallery: [
       '/photos/IMG_2515 (3).JPEG',
@@ -127,6 +138,33 @@ export function getProductBySlug(slug: string): Product | undefined {
 
 export function isProductId(value: string): value is ProductId {
   return value in PRODUCTS
+}
+
+export type Currency = 'KZT' | 'RUB' | 'USD'
+
+/** Этот размер товара продаётся как предзаказ? (весь товар на предзаказе или только этот размер) */
+export function isPreorderLine(p: Product, size: Size): boolean {
+  return p.status === 'preorder' || !!p.sizePreorder?.sizes.includes(size)
+}
+
+/** Цена одной штуки с учётом размера (у размеров на предзаказе — своя цена). */
+export function linePrice(p: Product, size: Size, cur: Currency): number {
+  const sp = p.sizePreorder
+  if (sp && sp.sizes.includes(size)) {
+    return cur === 'KZT' ? sp.priceKZT : cur === 'RUB' ? sp.priceRUB : sp.priceUSD
+  }
+  return cur === 'KZT' ? p.priceKZT : cur === 'RUB' ? p.priceRUB : p.priceUSD
+}
+
+/** Зачёркнутая «старая» цена для строки (если есть). */
+export function lineCompareAt(p: Product, size: Size, cur: Currency): number | undefined {
+  if (p.sizePreorder && p.sizePreorder.sizes.includes(size)) {
+    return cur === 'KZT' ? p.priceKZT : cur === 'RUB' ? p.priceRUB : p.priceUSD
+  }
+  if (p.status === 'preorder') {
+    return cur === 'KZT' ? p.compareAtKZT : cur === 'RUB' ? p.compareAtRUB : p.compareAtUSD
+  }
+  return undefined
 }
 
 /** Per-color image for the shorts gallery — used to jump the gallery to the chosen color. */

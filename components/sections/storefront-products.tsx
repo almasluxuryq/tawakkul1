@@ -13,9 +13,9 @@ function formatPrice(price: number, currency: string) {
 }
 
 const CARD_T = {
-  ru: { inStock: 'В наличии', soldOut: 'Нет в наличии', isNew: 'Новинка' },
-  kk: { inStock: 'Қоймада', soldOut: 'Қоймада жоқ', isNew: 'Жаңа' },
-  en: { inStock: 'In stock', soldOut: 'Sold out', isNew: 'New' },
+  ru: { inStock: 'В наличии', soldOut: 'Нет в наличии', isNew: 'Новинка', pre: 'Предзаказ' },
+  kk: { inStock: 'Қоймада', soldOut: 'Қоймада жоқ', isNew: 'Жаңа', pre: 'Алдын ала тапсырыс' },
+  en: { inStock: 'In stock', soldOut: 'Sold out', isNew: 'New', pre: 'Pre-order' },
 } as const
 
 // Товары, которые помечаем бейджем «Новинка»
@@ -26,7 +26,8 @@ function availableSizes(p: Product): Size[] {
   if (p.colors && p.colors.length > 0) {
     return p.sizes.filter((s) => p.colors!.some((c) => !(p.outOfStock?.[c] || []).includes(s)))
   }
-  return p.sizes.filter((s) => !(p.soldOutSizes || []).includes(s))
+  const pre = p.sizePreorder?.sizes ?? []
+  return p.sizes.filter((s) => !(p.soldOutSizes || []).includes(s) && !pre.includes(s))
 }
 
 export function StorefrontProducts() {
@@ -49,6 +50,7 @@ export function StorefrontProducts() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12 lg:gap-x-8">
           {PRODUCT_LIST.map((product, i) => {
             const sizesLeft = availableSizes(product)
+            const preSizes = product.sizePreorder?.sizes ?? []
             const isAvailable = product.status === 'available' && sizesLeft.length > 0
             const hoverImage = product.gallery.find((g) => g !== product.thumb)
             return (
@@ -96,7 +98,8 @@ export function StorefrontProducts() {
                           {t.status.preorder}
                         </span>
                       )}
-                      {(product.status === 'sold_out' || (product.status === 'available' && sizesLeft.length === 0)) && (
+                      {(product.status === 'sold_out' ||
+                        (product.status === 'available' && sizesLeft.length === 0 && preSizes.length === 0)) && (
                         <span className="bg-black/80 backdrop-blur-sm text-white border border-white/30 text-[10px] font-semibold tracking-[0.15em] uppercase px-3 py-1.5">
                           {t.status.soldOut}
                         </span>
@@ -130,6 +133,15 @@ export function StorefrontProducts() {
                       <p className="mt-2 flex items-center gap-2 text-[11px] tracking-[0.12em] uppercase text-white/45">
                         <span className="h-1.5 w-1.5 rounded-full bg-emerald-400/80" />
                         {c.inStock}: {sizesLeft.join(' · ')}
+                      </p>
+                    )}
+                    {product.status === 'available' && preSizes.length > 0 && product.sizePreorder && (
+                      <p className="mt-1.5 flex items-center gap-2 text-[11px] tracking-[0.12em] uppercase text-white/45">
+                        <span className="h-1.5 w-1.5 rounded-full bg-amber-300/80" />
+                        {c.pre}: {preSizes.join(' · ')} —{' '}
+                        <span className="normal-case tracking-normal text-white/70">
+                          {formatPrice(product.sizePreorder.priceRUB, t.common.price.rub)}
+                        </span>
                       </p>
                     )}
                   </div>

@@ -10,7 +10,15 @@ import { useI18n } from '@/lib/i18n/context'
 import { useCart } from '@/lib/cart/context'
 import { colorLabel } from '@/lib/i18n/pay'
 import { PREORDER_T, preorderInfo } from '@/lib/i18n/preorder'
-import { Product, Size, Color, SHORTS_COLOR_IMAGE } from '@/lib/cart/products'
+import {
+  Product,
+  Size,
+  Color,
+  SHORTS_COLOR_IMAGE,
+  linePrice,
+  lineCompareAt,
+  isPreorderLine,
+} from '@/lib/cart/products'
 import { Button } from '@/components/ui/button'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
@@ -208,6 +216,23 @@ export function ProductPage({ product, tagline, blocks }: ProductPageProps) {
   // Нельзя купить, если выбранный размер этого цвета распродан
   const sizeUnavailable = currentOut.includes(selectedSize)
 
+  // Цена и режим (наличие / предзаказ) зависят от выбранного размера
+  const linePre = isPreorderLine(product, selectedSize)
+  const priceRUB = linePrice(product, selectedSize, 'RUB')
+  const priceKZT = linePrice(product, selectedSize, 'KZT')
+  const priceUSD = linePrice(product, selectedSize, 'USD')
+  const cmpRUB = lineCompareAt(product, selectedSize, 'RUB')
+  const cmpKZT = lineCompareAt(product, selectedSize, 'KZT')
+  const cmpUSD = lineCompareAt(product, selectedSize, 'USD')
+  const SIZE_MODE_T = {
+    ru: { pre: 'предзаказ', stock: 'в наличии' },
+    kk: { pre: 'алдын ала тапсырыс', stock: 'қоймада бар' },
+    en: { pre: 'pre-order', stock: 'in stock' },
+  } as const
+  const sm = SIZE_MODE_T[language]
+  const preSizes = product.sizePreorder?.sizes ?? []
+  const stockSizes = product.sizes.filter((s) => !preSizes.includes(s) && !currentOut.includes(s))
+
   return (
     <>
       <Header />
@@ -263,7 +288,7 @@ export function ProductPage({ product, tagline, blocks }: ProductPageProps) {
                   })}
 
                   {/* Preorder badge */}
-                  {isPreorder && (
+                  {linePre && (
                     <div className="absolute top-4 left-4 z-10">
                       <span className="bg-white/10 backdrop-blur-sm text-white border border-white/20 text-[9px] font-semibold tracking-[0.18em] uppercase px-3 py-1.5">
                         {t.status.preorder}
@@ -527,7 +552,7 @@ export function ProductPage({ product, tagline, blocks }: ProductPageProps) {
                 {/* ── STANDARD BUY ── */}
                 {!isComingSoon && !isPreorderViaDm && (
                   <>
-                    {isPreorder && product.compareAtRUB ? (
+                    {linePre && cmpRUB ? (
                       <div className="space-y-2">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-[10px] tracking-[0.2em] uppercase text-white/50">
@@ -541,31 +566,31 @@ export function ProductPage({ product, tagline, blocks }: ProductPageProps) {
                         </div>
                         <div className="flex items-baseline gap-3 flex-wrap">
                           <span className="font-display text-4xl font-light tabular-nums">
-                            {formatPrice(product.priceRUB, t.common.price.rub)}
+                            {formatPrice(priceRUB, t.common.price.rub)}
                           </span>
                           <span className="relative text-xl text-white/35 tabular-nums font-light">
-                            {formatPrice(product.compareAtRUB, t.common.price.rub)}
+                            {formatPrice(cmpRUB, t.common.price.rub)}
                             <span className="absolute left-[-4%] right-[-4%] top-1/2 h-[2px] bg-red-500/80 -rotate-6" />
                           </span>
                         </div>
                         <p className="text-sm text-white/50 tabular-nums">
-                          {formatPrice(product.priceKZT, t.common.price.kzt)}{' '}
-                          <s className="text-white/25">{formatPrice(product.compareAtKZT ?? 0, t.common.price.kzt)}</s>
+                          {formatPrice(priceKZT, t.common.price.kzt)}{' '}
+                          <s className="text-white/25">{formatPrice(cmpKZT ?? 0, t.common.price.kzt)}</s>
                           <span className="text-white/20"> · </span>
-                          {formatPrice(product.priceUSD, t.common.price.usd)}{' '}
-                          <s className="text-white/25">{formatPrice(product.compareAtUSD ?? 0, t.common.price.usd)}</s>
+                          {formatPrice(priceUSD, t.common.price.usd)}{' '}
+                          <s className="text-white/25">{formatPrice(cmpUSD ?? 0, t.common.price.usd)}</s>
                         </p>
                         <p className="text-xs text-emerald-400/80">
-                          {po.savingsLabel}: {formatPrice(product.compareAtRUB - product.priceRUB, t.common.price.rub)} · {formatPrice((product.compareAtKZT ?? 0) - product.priceKZT, t.common.price.kzt)}
+                          {po.savingsLabel}: {formatPrice(cmpRUB - priceRUB, t.common.price.rub)} · {formatPrice((cmpKZT ?? 0) - priceKZT, t.common.price.kzt)}
                         </p>
                       </div>
                     ) : (
                       <div>
                         <span className="font-display text-3xl font-light tabular-nums">
-                          {formatPrice(product.priceRUB, t.common.price.rub)}
+                          {formatPrice(priceRUB, t.common.price.rub)}
                         </span>
                         <p className="text-sm text-white/40 mt-1">
-                          {formatPrice(product.priceKZT, t.common.price.kzt)} · {formatPrice(product.priceUSD, t.common.price.usd)}
+                          {formatPrice(priceKZT, t.common.price.kzt)} · {formatPrice(priceUSD, t.common.price.usd)}
                         </p>
                       </div>
                     )}
@@ -644,7 +669,7 @@ export function ProductPage({ product, tagline, blocks }: ProductPageProps) {
                             type="button"
                             disabled={soldOut}
                             onClick={() => { if (!soldOut) setSelectedSize(size) }}
-                            className={`h-14 text-sm font-medium transition-all duration-200 ${
+                            className={`h-14 text-sm font-medium transition-all duration-200 flex flex-col items-center justify-center leading-none ${
                               soldOut
                                 ? 'border border-white/5 text-white/20 line-through cursor-not-allowed'
                                 : selectedSize === size
@@ -653,10 +678,23 @@ export function ProductPage({ product, tagline, blocks }: ProductPageProps) {
                             }`}
                           >
                             {size}
+                            {!soldOut && preSizes.includes(size) && (
+                              <span className={`mt-1 text-[8px] tracking-[0.12em] uppercase font-normal ${
+                                selectedSize === size ? 'text-black/55' : 'text-white/35'
+                              }`}>
+                                pre
+                              </span>
+                            )}
                           </button>
                           )
                         })}
                       </div>
+                      {preSizes.length > 0 && (
+                        <p className="text-[11px] text-white/45 leading-relaxed">
+                          {preSizes.join(', ')} — {sm.pre}
+                          {stockSizes.length > 0 && <> · {stockSizes.join(', ')} — {sm.stock}</>}
+                        </p>
+                      )}
                     </div>
 
                     {isPurchasable && (
@@ -683,7 +721,7 @@ export function ProductPage({ product, tagline, blocks }: ProductPageProps) {
                     )}
 
                     <div className="space-y-2.5 pt-1">
-                      {isPreorder && !isSoldOut && (
+                      {linePre && !isSoldOut && (
                         <p className="text-xs text-white/55 leading-relaxed border-l-2 border-red-500/60 pl-3">
                           {po.noRefund}
                         </p>
@@ -698,20 +736,20 @@ export function ProductPage({ product, tagline, blocks }: ProductPageProps) {
                             onClick={handleBuyNow}
                             className="w-full bg-white text-black hover:bg-white/90 py-6 text-sm font-medium transition-colors"
                           >
-                            {isPreorder ? t.status.preorderCta : t.quickOrder.buyNow}
+                            {linePre ? t.status.preorderCta : t.quickOrder.buyNow}
                           </Button>
                           <Button
                             onClick={handleAddToCart}
                             variant="outline"
                             className="w-full border-white/15 text-white hover:bg-white hover:text-black py-6 text-sm transition-colors"
                           >
-                            {isPreorder ? po.addToCart : t.quickOrder.addToCart}
+                            {linePre ? po.addToCart : t.quickOrder.addToCart}
                           </Button>
                         </>
                       )}
                     </div>
 
-                    {isPreorder && pi && (
+                    {linePre && pi && (
                       <div className="border border-white/10 bg-white/[0.03] p-5 space-y-3">
                         <p className="text-xs tracking-[0.18em] uppercase text-white/60">{po.infoTitle}</p>
                         <ul className="space-y-2">
@@ -809,13 +847,13 @@ export function ProductPage({ product, tagline, blocks }: ProductPageProps) {
           <div className="flex items-center justify-between px-4 py-3 gap-4">
             <div>
               <p className="text-base font-light tabular-nums">
-                {formatPrice(product.priceRUB, t.common.price.rub)}
-                {isPreorder && product.compareAtRUB && (
-                  <s className="ml-2 text-xs text-white/30">{formatPrice(product.compareAtRUB, t.common.price.rub)}</s>
+                {formatPrice(priceRUB, t.common.price.rub)}
+                {linePre && cmpRUB && (
+                  <s className="ml-2 text-xs text-white/30">{formatPrice(cmpRUB, t.common.price.rub)}</s>
                 )}
               </p>
               <p className="text-[10px] text-white/35">
-                {isPreorder ? `${po.stickyNote} · ` : ''}{selectedSize} · {quantity} {t.cart.pieces}
+                {linePre ? `${po.stickyNote} · ` : ''}{selectedSize} · {quantity} {t.cart.pieces}
               </p>
             </div>
             {isSoldOut || sizeUnavailable ? (
@@ -827,7 +865,7 @@ export function ProductPage({ product, tagline, blocks }: ProductPageProps) {
                 onClick={handleBuyNow}
                 className="bg-white text-black hover:bg-white/90 px-6 font-medium"
               >
-                {isPreorder ? t.status.preorderCta : t.quickOrder.buyNow}
+                {linePre ? t.status.preorderCta : t.quickOrder.buyNow}
               </Button>
             )}
           </div>

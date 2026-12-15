@@ -95,14 +95,13 @@ export const PREORDER_PRODUCT_T: Record<Language, Record<PreorderProductId, Preo
       note: 'HOODIE TAWAKKUL — предзаказ. Отправим сразу после поступления партии и напишем вам. Возврат по предзаказу не осуществляется.',
     },
     'one-ummah-zip-hoodie': {
-      limited: 'Партия — всего 50 шт.',
       points: [
-        'Пошив новой партии начался 14 октября 2026.',
-        'Поступление — ориентировочно через 22–27 дней (≈ 5–10 ноября), ин ша Аллах.',
-        'Сразу после поступления отправляем: СДЭК или Казпочта, сроки доставки как обычно.',
-        'Размеры S, M, L, XL. Количество выбираете сами.',
+        'Размеры S, M и L разобрали — открыли на них предзаказ по специальной цене.',
+        'Как только новая партия поступит, сразу отправляем: СДЭК или Казпочта, сроки доставки как обычно.',
+        'Мы напишем вам в WhatsApp или Telegram, когда заказ будет отправлен.',
+        'Размер XL есть в наличии — его отправляем сразу после оплаты.',
       ],
-      note: 'ONE UMMAH ZIP HOODIE — предзаказ. Поступление ≈ 5–10 ноября 2026, ин ша Аллах. Возврат по предзаказу не осуществляется.',
+      note: 'ONE UMMAH ZIP HOODIE (S, M, L) — предзаказ. Отправим сразу после поступления партии и напишем вам. Возврат по предзаказу не осуществляется.',
     },
   },
   kk: {
@@ -116,14 +115,13 @@ export const PREORDER_PRODUCT_T: Record<Language, Record<PreorderProductId, Preo
       note: 'HOODIE TAWAKKUL — алдын ала тапсырыс. Партия түскен бойда жіберіп, сізге жазамыз. Алдын ала тапсырыс бойынша ақша қайтарылмайды.',
     },
     'one-ummah-zip-hoodie': {
-      limited: 'Партия — бар болғаны 50 дана',
       points: [
-        'Жаңа партияны тігу 2026 жылғы 14 қазанда басталды.',
-        'Қоймаға түсуі — шамамен 22–27 күннен кейін (≈ 5–10 қараша), ин ша Аллаһ.',
-        'Түскен бойда жібереміз: СДЭК немесе Қазпошта, жеткізу мерзімі әдеттегідей.',
-        'Өлшемдер S, M, L, XL. Санын өзіңіз таңдайсыз.',
+        'S, M және L өлшемдері сатылып кетті — оларға арнайы бағамен алдын ала тапсырыс аштық.',
+        'Жаңа партия түскен бойда бірден жібереміз: СДЭК немесе Қазпошта, жеткізу мерзімі әдеттегідей.',
+        'Тапсырыс жіберілгенде WhatsApp немесе Telegram арқылы жазамыз.',
+        'XL өлшемі қоймада бар — оны төлемнен кейін бірден жібереміз.',
       ],
-      note: 'ONE UMMAH ZIP HOODIE — алдын ала тапсырыс. Түсуі ≈ 2026 жылғы 5–10 қараша, ин ша Аллаһ. Алдын ала тапсырыс бойынша ақша қайтарылмайды.',
+      note: 'ONE UMMAH ZIP HOODIE (S, M, L) — алдын ала тапсырыс. Партия түскен бойда жіберіп, сізге жазамыз. Алдын ала тапсырыс бойынша ақша қайтарылмайды.',
     },
   },
   en: {
@@ -137,14 +135,13 @@ export const PREORDER_PRODUCT_T: Record<Language, Record<PreorderProductId, Preo
       note: 'HOODIE TAWAKKUL is a pre-order. We ship as soon as the batch arrives and will message you. Pre-orders are non-refundable.',
     },
     'one-ummah-zip-hoodie': {
-      limited: 'Batch of only 50 pcs',
       points: [
-        'Production of the new batch started on October 14, 2026.',
-        'Expected in stock in about 22–27 days (≈ November 5–10), in shaa Allah.',
-        'We ship right after it arrives: CDEK or Kazpost, usual delivery times.',
-        'Sizes S, M, L, XL. Choose any quantity.',
+        'Sizes S, M and L sold out — we opened a pre-order for them at a special price.',
+        'As soon as the new batch arrives we ship right away: CDEK or Kazpost, usual delivery times.',
+        'We will message you on WhatsApp or Telegram when your order ships.',
+        'Size XL is in stock — it ships right after payment.',
       ],
-      note: 'ONE UMMAH ZIP HOODIE is a pre-order. Expected ≈ November 5–10, 2026, in shaa Allah. Pre-orders are non-refundable.',
+      note: 'ONE UMMAH ZIP HOODIE (S, M, L) is a pre-order. We ship as soon as the batch arrives and will message you. Pre-orders are non-refundable.',
     },
   },
 }
