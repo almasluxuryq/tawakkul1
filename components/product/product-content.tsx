@@ -54,13 +54,13 @@ export function ProductContent({ productId }: { productId: ProductId }) {
         label: t.shorts.fit.label,
         heading: t.shorts.fit.heading,
         description: t.shorts.fit.description,
-        image: '/photos/new2.jpg',
+        image: '/photos/awrah/black-court.jpg',
       },
       {
         label: t.shorts.movement.label,
         heading: t.shorts.movement.heading,
         description: t.shorts.movement.description,
-        image: '/photos/awrah-black.jpg',
+        image: '/photos/awrah/black-pullup.jpg',
       },
     ]
   }

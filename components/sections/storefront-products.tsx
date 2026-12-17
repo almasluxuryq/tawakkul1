@@ -23,10 +23,12 @@ const NEW_PRODUCTS = new Set<string>(['tawakkul-hoodie'])
 
 /** Размеры, которые реально можно купить (с учётом распроданных размеров и цветов). */
 function availableSizes(p: Product): Size[] {
-  if (p.colors && p.colors.length > 0) {
-    return p.sizes.filter((s) => p.colors!.some((c) => !(p.outOfStock?.[c] || []).includes(s)))
-  }
   const pre = p.sizePreorder?.sizes ?? []
+  if (p.colors && p.colors.length > 0) {
+    return p.sizes.filter(
+      (s) => !pre.includes(s) && p.colors!.some((c) => !(p.outOfStock?.[c] || []).includes(s))
+    )
+  }
   return p.sizes.filter((s) => !(p.soldOutSizes || []).includes(s) && !pre.includes(s))
 }
 
@@ -51,6 +53,7 @@ export function StorefrontProducts() {
           {PRODUCT_LIST.map((product, i) => {
             const sizesLeft = availableSizes(product)
             const preSizes = product.sizePreorder?.sizes ?? []
+            const onlyPreorder = product.status === 'available' && sizesLeft.length === 0 && preSizes.length > 0
             const isAvailable = product.status === 'available' && sizesLeft.length > 0
             const hoverImage = product.gallery.find((g) => g !== product.thumb)
             return (
@@ -119,6 +122,13 @@ export function StorefrontProducts() {
                       <p className="text-sm text-white/50 mt-1">
                         {t.status.dropsIn} · {t.status.dropDate}
                       </p>
+                    ) : onlyPreorder && product.sizePreorder ? (
+                      // Все размеры только по предзаказу — показываем цену предзаказа и зачёркнутую обычную
+                      <p className="text-sm mt-1.5 tabular-nums">
+                        <span className="text-white">{formatPrice(product.sizePreorder.priceRUB, t.common.price.rub)}</span>
+                        <s className="ml-2 text-white/30">{formatPrice(product.priceRUB, t.common.price.rub)}</s>
+                        <span className="text-white/35"> · {formatPrice(product.sizePreorder.priceKZT, t.common.price.kzt)}</span>
+                      </p>
                     ) : (
                       <p className="text-sm mt-1.5 tabular-nums">
                         <span className="text-white">{formatPrice(product.priceRUB, t.common.price.rub)}</span>
@@ -138,10 +148,15 @@ export function StorefrontProducts() {
                     {product.status === 'available' && preSizes.length > 0 && product.sizePreorder && (
                       <p className="mt-1.5 flex items-center gap-2 text-[11px] tracking-[0.12em] uppercase text-white/45">
                         <span className="h-1.5 w-1.5 rounded-full bg-amber-300/80" />
-                        {c.pre}: {preSizes.join(' · ')} —{' '}
-                        <span className="normal-case tracking-normal text-white/70">
-                          {formatPrice(product.sizePreorder.priceRUB, t.common.price.rub)}
-                        </span>
+                        {c.pre}: {preSizes.join(' · ')}
+                        {!onlyPreorder && (
+                          <>
+                            {' '}—{' '}
+                            <span className="normal-case tracking-normal text-white/70">
+                              {formatPrice(product.sizePreorder.priceRUB, t.common.price.rub)}
+                            </span>
+                          </>
+                        )}
                       </p>
                     )}
                   </div>

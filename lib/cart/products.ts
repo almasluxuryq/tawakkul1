@@ -102,25 +102,28 @@ export const PRODUCTS: Record<ProductId, Product> = {
     slug: 'awrah-shorts',
     name: 'AWRAH SHORTS',
     subtitle: '',
+    // Обычная цена (в наличии) — показывается зачёркнутой рядом с ценой предзаказа
     priceKZT: 12000,
-    priceUSD: 26,
+    priceUSD: 20,
     priceRUB: 2000,
     sizes: ['M', 'L', 'XL'],
-    // В наличии только: NAVY — XL, GREY — M. Всё остальное распродано.
-    // Чёрный распродан полностью — стоит последним и показывается как «нет в наличии».
-    colors: ['NAVY', 'GREY', 'BLACK'],
-    outOfStock: {
-      NAVY: ['M', 'L'],
-      GREY: ['L', 'XL'],
-      BLACK: ['M', 'L', 'XL'],
-    },
+    // Сейчас продаём ТОЛЬКО чёрный цвет — по предзаказу, все размеры M, L, XL.
+    // Другие цвета убраны из выбора.
+    colors: ['BLACK'],
     status: 'available',
-    thumb: '/photos/IMG_2718.JPG',
+    sizePreorder: {
+      sizes: ['M', 'L', 'XL'],
+      priceKZT: 9990,
+      priceRUB: 1800,
+      priceUSD: 17.99,
+    },
+    thumb: '/photos/awrah/black-track.jpg',
     gallery: [
-      '/photos/IMG_2718.JPG',
-      '/photos/IMG_2725.JPG',
-      '/photos/IMG_2727.JPG',
-      '/photos/IMG_2726.JPG',
+      '/photos/awrah/black-track.jpg',
+      '/photos/awrah/black-walk.jpg',
+      '/photos/awrah/black-court.jpg',
+      '/photos/awrah/black-pullup.jpg',
+      '/photos/awrah/black-sit.jpg',
     ],
     hasSizeChart: true,
   },
@@ -169,7 +172,7 @@ export function lineCompareAt(p: Product, size: Size, cur: Currency): number | u
 
 /** Per-color image for the shorts gallery — used to jump the gallery to the chosen color. */
 export const SHORTS_COLOR_IMAGE: Record<Color, string> = {
-  BLACK: '/photos/IMG_2727.JPG',
+  BLACK: '/photos/awrah/black-track.jpg',
   NAVY: '/photos/IMG_2726.JPG',
   GREY: '/photos/IMG_2725.JPG',
 }

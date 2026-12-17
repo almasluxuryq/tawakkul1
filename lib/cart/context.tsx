@@ -59,6 +59,8 @@ function normalizeStoredItems(raw: unknown): CartItem[] {
     const p = PRODUCTS[productId]
     const out = (color ? p.outOfStock?.[color] : p.soldOutSizes) || []
     if (out.includes(e.size as Size)) continue
+    // Убираем цвета, которые сейчас не продаются
+    if (p.colors && color && !p.colors.includes(color)) continue
     result.push({ productId, size: e.size as Size, quantity, color })
   }
   return result
