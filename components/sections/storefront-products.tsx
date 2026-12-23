@@ -18,6 +18,33 @@ const CARD_T = {
   en: { inStock: 'In stock', soldOut: 'Sold out', isNew: 'New', pre: 'Pre-order' },
 } as const
 
+const WA_NUMBER = '77009570233'
+const TG_BOT = 'tawakkulgpt'
+
+const ORDER_T = {
+  ru: {
+    title: 'Удобнее заказать в мессенджере?',
+    text: 'Напишите нам — поможем с размером и оформим заказ или предзаказ.',
+    wa: 'Заказать через WhatsApp',
+    tg: 'Заказать через Telegram',
+    msg: 'Ас-саля́му ‘алейкум (السلام عليكم — мир вам)!\nХочу оформить заказ / предзаказ на сайте TAWAKKUL.\nТовар: \nРазмер: \nГород доставки: ',
+  },
+  kk: {
+    title: 'Мессенджер арқылы тапсырыс беру ыңғайлы ма?',
+    text: 'Бізге жазыңыз — өлшемді таңдауға көмектесеміз және тапсырыс рәсімдейміз.',
+    wa: 'WhatsApp арқылы тапсырыс',
+    tg: 'Telegram арқылы тапсырыс',
+    msg: 'Ас-саля́му ‘алейкум (السلام عليكم — сізге бейбітшілік)!\nTAWAKKUL сайтынан тапсырыс / алдын ала тапсырыс бергім келеді.\nТауар: \nӨлшем: \nҚала: ',
+  },
+  en: {
+    title: 'Prefer to order via messenger?',
+    text: 'Message us — we’ll help with sizing and place your order or pre-order.',
+    wa: 'Order via WhatsApp',
+    tg: 'Order via Telegram',
+    msg: 'Assalamu alaikum (السلام عليكم — peace be upon you)!\nI’d like to place an order / pre-order from TAWAKKUL.\nItem: \nSize: \nCity / country: ',
+  },
+} as const
+
 // Товары, которые помечаем бейджем «Новинка»
 const NEW_PRODUCTS = new Set<string>(['tawakkul-hoodie'])
 
@@ -35,6 +62,7 @@ function availableSizes(p: Product): Size[] {
 export function StorefrontProducts() {
   const { t, language } = useI18n()
   const c = CARD_T[language]
+  const o = ORDER_T[language]
   const ref = useRef<HTMLDivElement>(null)
   const isInView = useInView(ref, { once: true, margin: '-80px' })
 
@@ -179,6 +207,38 @@ export function StorefrontProducts() {
               </motion.div>
             )
           })}
+        </div>
+
+        {/* Заказ через мессенджеры */}
+        <div className="mt-12 lg:mt-16 border border-white/10 bg-white/[0.03] px-4 py-6 sm:px-8 sm:py-8 text-center">
+          <p className="font-display text-lg lg:text-2xl font-medium tracking-tight">{o.title}</p>
+          <p className="mt-1.5 text-sm text-white/50">{o.text}</p>
+          <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-xl mx-auto">
+            <a
+              href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(o.msg)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2.5 py-4 text-sm font-semibold text-white active:scale-[0.98] transition-transform"
+              style={{ backgroundColor: '#25D366' }}
+            >
+              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                <path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35M12.05 21.5h-.01a9.4 9.4 0 0 1-4.8-1.32l-.34-.2-3.57.94.95-3.48-.22-.36a9.4 9.4 0 0 1-1.44-5.02c0-5.2 4.23-9.43 9.44-9.43 2.52 0 4.89.98 6.67 2.77a9.37 9.37 0 0 1 2.76 6.67c0 5.2-4.23 9.43-9.44 9.43m8.03-17.46A11.27 11.27 0 0 0 12.05.72C5.79.72.7 5.81.7 12.07c0 2 .52 3.95 1.52 5.67L.6 23.6l6-1.57a11.32 11.32 0 0 0 5.43 1.38h.01c6.26 0 11.35-5.09 11.35-11.35 0-3.03-1.18-5.88-3.32-8.02" />
+              </svg>
+              {o.wa}
+            </a>
+            <a
+              href={`https://t.me/${TG_BOT}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2.5 py-4 text-sm font-semibold text-white active:scale-[0.98] transition-transform"
+              style={{ backgroundColor: '#229ED9' }}
+            >
+              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                <path d="M11.94 0A12 12 0 1 0 24 12 12 12 0 0 0 11.94 0Zm5.88 8.17-1.97 9.27c-.15.66-.54.82-1.09.51l-3-2.21-1.45 1.4c-.16.16-.3.3-.6.3l.21-3.05 5.56-5.02c.24-.21-.05-.33-.38-.12l-6.87 4.33-2.96-.92c-.64-.2-.66-.64.14-.95l11.57-4.46c.54-.2 1.01.13.84.92Z" />
+              </svg>
+              {o.tg}
+            </a>
+          </div>
         </div>
       </div>
     </section>

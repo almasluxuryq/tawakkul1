@@ -118,8 +118,9 @@ export const PRODUCTS: Record<ProductId, Product> = {
       priceRUB: 1800,
       priceUSD: 17.99,
     },
-    thumb: '/photos/awrah/black-track.jpg',
+    thumb: '/photos/awrah/black-flatlay.jpeg',
     gallery: [
+      '/photos/awrah/black-flatlay.jpeg',
       '/photos/awrah/black-track.jpg',
       '/photos/awrah/black-walk.jpg',
       '/photos/awrah/black-court.jpg',
@@ -173,7 +174,7 @@ export function lineCompareAt(p: Product, size: Size, cur: Currency): number | u
 
 /** Per-color image for the shorts gallery — used to jump the gallery to the chosen color. */
 export const SHORTS_COLOR_IMAGE: Record<Color, string> = {
-  BLACK: '/photos/awrah/black-track.jpg',
+  BLACK: '/photos/awrah/black-flatlay.jpeg',
   NAVY: '/photos/IMG_2726.JPG',
   GREY: '/photos/IMG_2725.JPG',
 }

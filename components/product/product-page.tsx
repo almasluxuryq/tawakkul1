@@ -79,20 +79,20 @@ function StorySection({ block, index }: { block: StoryBlock; index: number }) {
   return (
     <div
       ref={ref}
-      className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-20 items-center py-12 lg:py-20"
+      className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-20 items-center py-10 lg:py-16"
     >
       <motion.div
         initial={{ opacity: 0, x: imageLeft ? -30 : 30 }}
         animate={isInView ? { opacity: 1, x: 0 } : {}}
         transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
         className={`relative overflow-hidden bg-neutral-900 ${imageLeft ? 'lg:order-1' : 'lg:order-2'}`}
-        style={{ aspectRatio: '3/4' }}
+        style={{ aspectRatio: '4/5' }}
       >
         <Image
           src={block.image}
           alt={block.heading}
           fill
-          className="object-contain"
+          className="object-cover"
           sizes="(max-width: 1024px) 100vw, 50vw"
         />
       </motion.div>
@@ -101,20 +101,20 @@ function StorySection({ block, index }: { block: StoryBlock; index: number }) {
         initial={{ opacity: 0, y: 20 }}
         animate={isInView ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-        className={`space-y-5 ${imageLeft ? 'lg:order-2' : 'lg:order-1'}`}
+        className={`space-y-4 ${imageLeft ? 'lg:order-2' : 'lg:order-1'}`}
       >
-        <span className="text-xs tracking-[0.2em] uppercase text-neutral-400">
+        <span className="text-[11px] tracking-[0.22em] uppercase text-white/40">
           {block.label}
         </span>
         <h3 className="text-2xl sm:text-3xl lg:text-4xl font-light leading-tight">
           {block.heading}
         </h3>
         {block.subtitle && (
-          <p className="text-base font-serif italic text-neutral-500">
+          <p className="text-base font-serif italic text-white/55">
             {block.subtitle}
           </p>
         )}
-        <p className="text-base text-neutral-500 leading-relaxed max-w-md">
+        <p className="text-[15px] text-white/60 leading-relaxed max-w-md">
           {block.description}
         </p>
       </motion.div>
@@ -224,6 +224,38 @@ export function ProductPage({ product, tagline, blocks }: ProductPageProps) {
   const cmpRUB = lineCompareAt(product, selectedSize, 'RUB')
   const cmpKZT = lineCompareAt(product, selectedSize, 'KZT')
   const cmpUSD = lineCompareAt(product, selectedSize, 'USD')
+  // Главная валюта по языку сайта, две другие — мелкой строкой
+  const fmtCur = (cur: 'KZT' | 'RUB' | 'USD', v: number) =>
+    formatPrice(v, cur === 'KZT' ? t.common.price.kzt : cur === 'RUB' ? t.common.price.rub : t.common.price.usd)
+  const mainCur: 'KZT' | 'RUB' | 'USD' = language === 'kk' ? 'KZT' : language === 'en' ? 'USD' : 'RUB'
+  const priceBy = { KZT: priceKZT, RUB: priceRUB, USD: priceUSD }
+  const cmpBy = { KZT: cmpKZT, RUB: cmpRUB, USD: cmpUSD }
+  const mainCmp = cmpBy[mainCur]
+  const main = {
+    price: fmtCur(mainCur, priceBy[mainCur]),
+    compare: mainCmp ? fmtCur(mainCur, mainCmp) : null,
+    saving: mainCmp ? fmtCur(mainCur, Math.round((mainCmp - priceBy[mainCur]) * 100) / 100) : null,
+  }
+  const others = (['RUB', 'KZT', 'USD'] as const)
+    .filter((c) => c !== mainCur)
+    .map((c) => fmtCur(c, priceBy[c]))
+    .join(' · ')
+  // Заказ через мессенджеры — готовое сообщение с товаром, размером и ценой
+  const SALAM = 'Ас-саля́му ‘алейкум (السلام عليكم — мир вам)!'
+  const colorPart = selectedColor ? `, ${selectedColor}` : ''
+  const orderMsg =
+    language === 'kk'
+      ? `${SALAM}\n${linePre ? 'Алдын ала тапсырыс бергім келеді' : 'Тапсырыс бергім келеді'}: ${product.name}${colorPart}\nӨлшем: ${selectedSize} · ${quantity} дана\nБағасы: ${main.price}`
+      : language === 'en'
+        ? `Assalamu alaikum (السلام عليكم — peace be upon you)!\nI'd like to ${linePre ? 'pre-order' : 'order'}: ${product.name}${colorPart}\nSize: ${selectedSize} · qty ${quantity}\nPrice: ${main.price}`
+        : `${SALAM}\nХочу ${linePre ? 'оформить предзаказ' : 'заказать'}: ${product.name}${colorPart}\nРазмер: ${selectedSize} · ${quantity} шт.\nЦена: ${main.price}`
+  const orderWaHref = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(orderMsg)}`
+  const orderTgHref = `https://t.me/${TG_BOT}?text=${encodeURIComponent(orderMsg)}`
+  const MSG_T = {
+    ru: 'Или закажите в мессенджере — ответим быстро',
+    kk: 'Немесе мессенджер арқылы тапсырыс беріңіз — тез жауап береміз',
+    en: 'Or order via messenger — we reply fast',
+  } as const
   const SIZE_MODE_T = {
     ru: { pre: 'предзаказ', stock: 'в наличии' },
     kk: { pre: 'алдын ала тапсырыс', stock: 'қоймада бар' },
@@ -257,8 +289,8 @@ export function ProductPage({ product, tagline, blocks }: ProductPageProps) {
               <div className="space-y-3">
                 {/* Main image — swipeable */}
                 <div
-                  className="relative w-full overflow-hidden bg-[#0d0d0d] select-none"
-                  style={{ aspectRatio: '3/4' }}
+                  className="relative -mx-4 sm:mx-0 overflow-hidden bg-[#0d0d0d] select-none"
+                  style={{ aspectRatio: '4/5' }}
                   onTouchStart={handleSwipeStart}
                   onTouchEnd={handleSwipeEnd}
                 >
@@ -280,7 +312,7 @@ export function ProductPage({ product, tagline, blocks }: ProductPageProps) {
                           alt={`${product.name} ${i + 1}`}
                           fill
                           priority={i === 0}
-                          className="object-contain"
+                          className="object-cover"
                           sizes="(max-width: 1024px) 100vw, 50vw"
                         />
                       </div>
@@ -334,7 +366,7 @@ export function ProductPage({ product, tagline, blocks }: ProductPageProps) {
                           style={{ aspectRatio: '3/4' }}
                           aria-label={`${product.name} ${i + 1}`}
                         >
-                          <Image src={img} alt="" fill className="object-contain" sizes="120px" />
+                          <Image src={img} alt="" fill className="object-cover" sizes="120px" />
                         </button>
                       ))}
                     </div>
@@ -552,11 +584,12 @@ export function ProductPage({ product, tagline, blocks }: ProductPageProps) {
                 {/* ── STANDARD BUY ── */}
                 {!isComingSoon && !isPreorderViaDm && (
                   <>
-                    {linePre && cmpRUB ? (
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[10px] tracking-[0.2em] uppercase text-white/50">
-                            {po.priceLabel}
+                    {/* Цена: главная — в валюте языка (KZ → ₸, RU → ₽, EN → $), остальные мелко */}
+                    <div className="space-y-1.5 pb-5 border-b border-white/10">
+                      {linePre && (
+                        <div className="flex items-center gap-2 flex-wrap mb-1">
+                          <span className="text-[10px] tracking-[0.18em] uppercase bg-white text-black font-semibold px-2 py-0.5">
+                            {po.stickyNote}
                           </span>
                           {pi?.limited && (
                             <span className="text-[10px] tracking-[0.12em] uppercase border border-white/25 text-white/80 px-2 py-0.5">
@@ -564,36 +597,22 @@ export function ProductPage({ product, tagline, blocks }: ProductPageProps) {
                             </span>
                           )}
                         </div>
-                        <div className="flex items-baseline gap-3 flex-wrap">
-                          <span className="font-display text-4xl font-light tabular-nums">
-                            {formatPrice(priceRUB, t.common.price.rub)}
-                          </span>
-                          <span className="relative text-xl text-white/35 tabular-nums font-light">
-                            {formatPrice(cmpRUB, t.common.price.rub)}
-                            <span className="absolute left-[-4%] right-[-4%] top-1/2 h-[2px] bg-red-500/80 -rotate-6" />
-                          </span>
-                        </div>
-                        <p className="text-sm text-white/50 tabular-nums">
-                          {formatPrice(priceKZT, t.common.price.kzt)}{' '}
-                          <s className="text-white/25">{formatPrice(cmpKZT ?? 0, t.common.price.kzt)}</s>
-                          <span className="text-white/20"> · </span>
-                          {formatPrice(priceUSD, t.common.price.usd)}{' '}
-                          <s className="text-white/25">{formatPrice(cmpUSD ?? 0, t.common.price.usd)}</s>
-                        </p>
-                        <p className="text-xs text-emerald-400/80">
-                          {po.savingsLabel}: {formatPrice(cmpRUB - priceRUB, t.common.price.rub)} · {formatPrice((cmpKZT ?? 0) - priceKZT, t.common.price.kzt)}
-                        </p>
-                      </div>
-                    ) : (
-                      <div>
-                        <span className="font-display text-3xl font-light tabular-nums">
-                          {formatPrice(priceRUB, t.common.price.rub)}
+                      )}
+                      <div className="flex items-baseline gap-3 flex-wrap">
+                        <span className="font-display text-[34px] leading-none font-light tabular-nums">
+                          {main.price}
                         </span>
-                        <p className="text-sm text-white/40 mt-1">
-                          {formatPrice(priceKZT, t.common.price.kzt)} · {formatPrice(priceUSD, t.common.price.usd)}
-                        </p>
+                        {linePre && main.compare && (
+                          <s className="text-lg text-white/35 tabular-nums font-light">{main.compare}</s>
+                        )}
                       </div>
-                    )}
+                      <p className="text-[13px] text-white/40 tabular-nums">{others}</p>
+                      {linePre && main.saving && (
+                        <p className="text-xs text-emerald-400/85">
+                          {po.savingsLabel}: {main.saving}
+                        </p>
+                      )}
+                    </div>
 
                     {product.colors && (
                       <div className="space-y-3">
@@ -745,6 +764,31 @@ export function ProductPage({ product, tagline, blocks }: ProductPageProps) {
                           >
                             {linePre ? po.addToCart : t.quickOrder.addToCart}
                           </Button>
+                          <div className="pt-3">
+                            <p className="text-[11px] text-white/45 text-center mb-2.5">{MSG_T[language as keyof typeof MSG_T] ?? MSG_T.ru}</p>
+                            <div className="grid grid-cols-2 gap-2.5">
+                              <a
+                                href={orderWaHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center justify-center gap-2 py-3.5 text-[13px] font-semibold text-white active:scale-[0.98] transition-transform"
+                                style={{ backgroundColor: '#25D366' }}
+                              >
+                                <WhatsAppIcon className="h-4.5 w-4.5" />
+                                WhatsApp
+                              </a>
+                              <a
+                                href={orderTgHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center justify-center gap-2 py-3.5 text-[13px] font-semibold text-white active:scale-[0.98] transition-transform"
+                                style={{ backgroundColor: '#229ED9' }}
+                              >
+                                <TelegramIcon className="h-4.5 w-4.5" />
+                                Telegram
+                              </a>
+                            </div>
+                          </div>
                         </>
                       )}
                     </div>
@@ -777,8 +821,8 @@ export function ProductPage({ product, tagline, blocks }: ProductPageProps) {
 
         {/* ──────────── STORY BLOCKS ──────────── */}
         {blocks.length > 0 && (
-          <section className="section-light mt-16 lg:mt-24">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <section className="section-darker mt-14 lg:mt-24 border-t border-white/10">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 divide-y divide-white/10">
               {blocks.map((block, i) => (
                 <StorySection key={`${block.label}-${i}`} block={block} index={i} />
               ))}
@@ -847,9 +891,9 @@ export function ProductPage({ product, tagline, blocks }: ProductPageProps) {
           <div className="flex items-center justify-between px-4 py-3 gap-4">
             <div>
               <p className="text-base font-light tabular-nums">
-                {formatPrice(priceRUB, t.common.price.rub)}
-                {linePre && cmpRUB && (
-                  <s className="ml-2 text-xs text-white/30">{formatPrice(cmpRUB, t.common.price.rub)}</s>
+                {main.price}
+                {linePre && main.compare && (
+                  <s className="ml-2 text-xs text-white/30">{main.compare}</s>
                 )}
               </p>
               <p className="text-[10px] text-white/35">
