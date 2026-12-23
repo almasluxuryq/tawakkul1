@@ -68,7 +68,9 @@ export function StorefrontHero() {
   const { t, language } = useI18n()
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden py-24">
+    // Компактный первый экран (~72% высоты): товары начинаются уже на первом экране,
+    // поэтому покупатель сразу понимает, что это магазин, и листает вниз.
+    <section className="relative min-h-[72svh] lg:min-h-[78vh] flex items-end justify-center overflow-hidden pt-24 pb-10">
       {/* Background */}
       <div className="absolute inset-0">
         <Image
@@ -79,8 +81,8 @@ export function StorefrontHero() {
           className="object-cover object-center"
           sizes="100vw"
         />
-        <div className="absolute inset-0 bg-black/50" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/30 to-black" />
+        <div className="absolute inset-0 bg-black/40" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/20 to-black" />
       </div>
 
       {/* Content */}
@@ -89,7 +91,7 @@ export function StorefrontHero() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.1 }}
-          className="relative mx-auto mb-8 aspect-[2613/939] w-full max-w-[300px]"
+          className="relative mx-auto mb-5 aspect-[2613/939] w-full max-w-[200px] sm:max-w-[240px]"
         >
           <Image
             src="/logo-twkkl.png"
@@ -97,7 +99,7 @@ export function StorefrontHero() {
             fill
             priority
             className="object-contain"
-            sizes="300px"
+            sizes="240px"
           />
         </motion.div>
 
@@ -105,7 +107,7 @@ export function StorefrontHero() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.3 }}
-          className="mb-8"
+          className="mb-5"
         >
           <h1 className="text-xl sm:text-2xl font-semibold tracking-wide text-white leading-tight mb-2">
             {t.hero.label}
@@ -120,7 +122,7 @@ export function StorefrontHero() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.38 }}
-          className="mb-6"
+          className="mb-5"
         >
           <Link
             href="/product/tawakkul-hoodie"
@@ -134,49 +136,13 @@ export function StorefrontHero() {
           </Link>
         </motion.div>
 
-        {/* Contact links */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.45 }}
-          className="space-y-2.5 mb-6"
-        >
-          {CONTACT_LINKS.map(({ key, Icon, label, href, iconBg }) => (
-            <a
-              key={key}
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-3 bg-white/10 hover:bg-white/18 backdrop-blur-sm rounded-xl px-4 py-3.5 transition-all duration-300 group"
-            >
-              <span
-                className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
-                style={{ backgroundColor: iconBg }}
-              >
-                <Icon className="h-5 w-5 text-white" />
-              </span>
-              <span className="flex-1 text-left text-sm font-medium text-white">{label}</span>
-              <ChevronRight className="h-4 w-4 text-white/40 group-hover:text-white/70 transition-colors" />
-            </a>
-          ))}
-        </motion.div>
-
-        {/* Scroll hint */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.6 }}
-          className="text-[10px] tracking-[0.25em] uppercase text-white/30 mb-4"
-        >
-          {t.hero.scroll}
-        </motion.p>
-
+        {/* Главное действие — смотреть товары */}
         <motion.a
           href="#collection"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.65 }}
-          className="group inline-flex items-center justify-center gap-2 px-8 py-4 bg-white text-black hover:bg-white/90 transition-all duration-300"
+          transition={{ duration: 0.5, delay: 0.45 }}
+          className="group flex w-full items-center justify-center gap-2 py-4 bg-white text-black hover:bg-white/90 transition-all duration-300 active:scale-[0.99]"
         >
           <span className="text-[13px] font-semibold tracking-[0.15em] uppercase">
             {t.storefront.viewCollection}
@@ -189,6 +155,28 @@ export function StorefrontHero() {
             <ChevronDown className="h-4 w-4" />
           </motion.span>
         </motion.a>
+
+        {/* Связь — компактные иконки, не мешают перейти к товарам */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.6, delay: 0.6 }}
+          className="mt-5 flex items-center justify-center gap-3"
+        >
+          {CONTACT_LINKS.map(({ key, Icon, label, href }) => (
+            <a
+              key={key}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={label}
+              title={label}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/30 backdrop-blur-sm text-white/75 hover:text-white hover:border-white/50 transition-colors"
+            >
+              <Icon className="h-[18px] w-[18px]" />
+            </a>
+          ))}
+        </motion.div>
       </div>
     </section>
   )

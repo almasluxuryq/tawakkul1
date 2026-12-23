@@ -72,14 +72,15 @@ export const PRODUCTS: Record<ProductId, Product> = {
     slug: 'one-ummah-zip-hoodie',
     name: 'ONE UMMAH ZIP HOODIE',
     subtitle: '',
-    // XL — В НАЛИЧИИ по обычной цене. S, M, L — распроданы, открыт ПРЕДЗАКАЗ со скидкой.
+    // ВСЕ размеры распроданы — открыт ПРЕДЗАКАЗ со скидкой на S, M, L, XL.
+    // Обычная цена (21 990 ₸) показывается зачёркнутой.
     priceKZT: 21990,
     priceUSD: 49,
     priceRUB: 3990,
     sizes: ['S', 'M', 'L', 'XL'],
     status: 'available',
     sizePreorder: {
-      sizes: ['S', 'M', 'L'],
+      sizes: ['S', 'M', 'L', 'XL'],
       priceKZT: 19990,
       priceRUB: 3790,
       priceUSD: 44.99,

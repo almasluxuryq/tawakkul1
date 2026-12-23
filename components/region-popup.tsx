@@ -1,87 +1,95 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
-import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ChevronRight } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useI18n } from '@/lib/i18n/context'
 import { Language } from '@/lib/i18n/translations'
 
 interface Region {
   label: string
-  sub: string
   lang: Language
-  path: string
   region: string
   flag: string
 }
 
 const REGIONS: Region[] = [
-  { label: 'Kazakhstan', sub: 'Қазақстан', lang: 'kk', path: '/kz', region: 'kz', flag: '🇰🇿' },
-  { label: 'Russia', sub: 'Россия', lang: 'ru', path: '/ru', region: 'ru', flag: '🇷🇺' },
-  { label: 'Worldwide', sub: 'Other countries', lang: 'en', path: '/eng', region: 'world', flag: '🌍' },
+  { label: 'Қазақстан', lang: 'kk', region: 'kz', flag: '🇰🇿' },
+  { label: 'Россия', lang: 'ru', region: 'ru', flag: '🇷🇺' },
+  { label: 'World', lang: 'en', region: 'world', flag: '🌍' },
 ]
 
 const KEY = 'tawakkul-region'
 
+/**
+ * Выбор региона — НЕ блокирует сайт.
+ * Компактная плашка снизу: покупатель сразу видит товары, а язык можно выбрать одним нажатием.
+ */
 export function RegionPopup() {
   const { setLanguage } = useI18n()
-  const router = useRouter()
   const [show, setShow] = useState(false)
 
   useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined
     try {
-      if (!localStorage.getItem(KEY)) setShow(true)
+      if (!localStorage.getItem(KEY)) {
+        // Даём сначала увидеть сайт, потом мягко показываем выбор
+        timer = setTimeout(() => setShow(true), 1500)
+      }
     } catch { /* ignore */ }
+    return () => {
+      if (timer) clearTimeout(timer)
+    }
   }, [])
 
+  const remember = (value: string) => {
+    try { localStorage.setItem(KEY, value) } catch { /* ignore */ }
+  }
+
   const pick = (r: Region) => {
-    try { localStorage.setItem(KEY, r.region) } catch { /* ignore */ }
+    remember(r.region)
     setLanguage(r.lang)
     setShow(false)
-    router.push(r.path)
+  }
+
+  const close = () => {
+    remember('skip')
+    setShow(false)
   }
 
   return (
     <AnimatePresence>
       {show && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[100] flex items-center justify-center px-5 bg-black/85 backdrop-blur-md"
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 40 }}
+          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          className="fixed inset-x-3 bottom-3 z-[100] sm:left-auto sm:right-5 sm:bottom-5 sm:w-[380px]"
         >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-sm bg-[#0a0a0a] border border-white/10 rounded-2xl p-7 text-center"
-          >
-            <span className="relative block h-6 w-[70px] mx-auto mb-6">
-              <Image src="/logo-twkkl.png" alt="twkkl" fill priority className="object-contain" sizes="70px" />
-            </span>
-
-            <h2 className="text-2xl font-semibold tracking-tight">Where are you from?</h2>
-            <p className="text-sm text-white/40 mt-1.5 mb-7">Choose your region to continue</p>
-
-            <div className="space-y-2.5">
+          <div className="relative rounded-2xl border border-white/15 bg-[#0d0d0d]/95 backdrop-blur-xl p-4 shadow-2xl shadow-black/60">
+            <button
+              onClick={close}
+              aria-label="Close"
+              className="absolute top-3 right-3 p-1 text-white/40 hover:text-white transition-colors"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <p className="text-sm font-medium pr-6">Откуда вы? · Where are you from?</p>
+            <p className="text-[11px] text-white/40 mt-0.5 mb-3">Язык и цены под ваш регион</p>
+            <div className="grid grid-cols-3 gap-2">
               {REGIONS.map((r) => (
                 <button
                   key={r.region}
                   onClick={() => pick(r)}
-                  className="w-full flex items-center gap-3 p-4 rounded-xl border border-white/10 hover:border-white/40 hover:bg-white/5 transition-all text-left active:scale-[0.99]"
+                  className="flex flex-col items-center gap-1 rounded-xl border border-white/10 py-2.5 text-xs text-white/80 hover:border-white/40 hover:bg-white/5 active:scale-[0.98] transition-all"
                 >
-                  <span className="text-2xl leading-none">{r.flag}</span>
-                  <span className="flex-1">
-                    <span className="block text-base font-medium">{r.label}</span>
-                    <span className="block text-xs text-white/40">{r.sub}</span>
-                  </span>
-                  <ChevronRight className="h-4 w-4 text-white/30" />
+                  <span className="text-lg leading-none">{r.flag}</span>
+                  {r.label}
                 </button>
               ))}
             </div>
-          </motion.div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>

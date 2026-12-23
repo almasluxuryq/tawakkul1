@@ -17,8 +17,8 @@ export function HomeContent() {
       <Header />
       <main>
         <StorefrontHero />
-        <TrustStrip />
         <StorefrontProducts />
+        <TrustStrip />
         <ManifestoSection />
         <BrandPhilosophySection />
         <TelegramDropSection />

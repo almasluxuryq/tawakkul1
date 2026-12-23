@@ -96,12 +96,12 @@ export const PREORDER_PRODUCT_T: Record<Language, Record<PreorderProductId, Preo
     },
     'one-ummah-zip-hoodie': {
       points: [
-        'Размеры S, M и L разобрали — открыли на них предзаказ по специальной цене.',
+        'Прошлая партия разошлась полностью — открыли предзаказ на все размеры по специальной цене.',
         'Как только новая партия поступит, сразу отправляем: СДЭК или Казпочта, сроки доставки как обычно.',
         'Мы напишем вам в WhatsApp или Telegram, когда заказ будет отправлен.',
-        'Размер XL есть в наличии — его отправляем сразу после оплаты.',
+        'Размеры S, M, L, XL. Количество выбираете сами.',
       ],
-      note: 'ONE UMMAH ZIP HOODIE (S, M, L) — предзаказ. Отправим сразу после поступления партии и напишем вам. Возврат по предзаказу не осуществляется.',
+      note: 'ONE UMMAH ZIP HOODIE — предзаказ. Отправим сразу после поступления партии и напишем вам. Возврат по предзаказу не осуществляется.',
     },
     'awrah-shorts': {
       points: [
@@ -125,12 +125,12 @@ export const PREORDER_PRODUCT_T: Record<Language, Record<PreorderProductId, Preo
     },
     'one-ummah-zip-hoodie': {
       points: [
-        'S, M және L өлшемдері сатылып кетті — оларға арнайы бағамен алдын ала тапсырыс аштық.',
+        'Алдыңғы партия толық сатылып кетті — барлық өлшемге арнайы бағамен алдын ала тапсырыс аштық.',
         'Жаңа партия түскен бойда бірден жібереміз: СДЭК немесе Қазпошта, жеткізу мерзімі әдеттегідей.',
         'Тапсырыс жіберілгенде WhatsApp немесе Telegram арқылы жазамыз.',
-        'XL өлшемі қоймада бар — оны төлемнен кейін бірден жібереміз.',
+        'Өлшемдер S, M, L, XL. Санын өзіңіз таңдайсыз.',
       ],
-      note: 'ONE UMMAH ZIP HOODIE (S, M, L) — алдын ала тапсырыс. Партия түскен бойда жіберіп, сізге жазамыз. Алдын ала тапсырыс бойынша ақша қайтарылмайды.',
+      note: 'ONE UMMAH ZIP HOODIE — алдын ала тапсырыс. Партия түскен бойда жіберіп, сізге жазамыз. Алдын ала тапсырыс бойынша ақша қайтарылмайды.',
     },
     'awrah-shorts': {
       points: [
@@ -154,12 +154,12 @@ export const PREORDER_PRODUCT_T: Record<Language, Record<PreorderProductId, Preo
     },
     'one-ummah-zip-hoodie': {
       points: [
-        'Sizes S, M and L sold out — we opened a pre-order for them at a special price.',
+        'The previous batch sold out completely — we opened a pre-order for all sizes at a special price.',
         'As soon as the new batch arrives we ship right away: CDEK or Kazpost, usual delivery times.',
         'We will message you on WhatsApp or Telegram when your order ships.',
-        'Size XL is in stock — it ships right after payment.',
+        'Sizes S, M, L, XL. Choose any quantity.',
       ],
-      note: 'ONE UMMAH ZIP HOODIE (S, M, L) is a pre-order. We ship as soon as the batch arrives and will message you. Pre-orders are non-refundable.',
+      note: 'ONE UMMAH ZIP HOODIE is a pre-order. We ship as soon as the batch arrives and will message you. Pre-orders are non-refundable.',
     },
     'awrah-shorts': {
       points: [
