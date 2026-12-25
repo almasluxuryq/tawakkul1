@@ -34,29 +34,29 @@ function MegaphoneIcon({ className }: { className?: string }) {
   )
 }
 
-const CONTACT_LINKS = [
-  {
-    key: 'wa',
-    Icon: WhatsAppIcon,
-    label: 'WhatsApp',
-    href: `https://wa.me/${WA_NUMBER}`,
-    iconBg: '#25D366',
+const HERO_ORDER_T = {
+  ru: {
+    hint: 'Ответим за пару минут — поможем с размером и оформим заказ',
+    wa: 'Заказать через WhatsApp',
+    tg: 'Заказать через Telegram',
+    channel: 'Наш Telegram-канал — новости и дропы',
+    msg: 'Ас-саля́му ‘алейкум (السلام عليكم — мир вам)!\nХочу оформить заказ / предзаказ TAWAKKUL.\nТовар: \nРазмер: \nГород доставки: ',
   },
-  {
-    key: 'tg',
-    Icon: TelegramIcon,
-    label: 'Telegram',
-    href: `https://t.me/${TG_BOT}`,
-    iconBg: '#229ED9',
+  kk: {
+    hint: 'Бірнеше минутта жауап береміз — өлшемді таңдап, тапсырыс рәсімдейміз',
+    wa: 'WhatsApp арқылы тапсырыс',
+    tg: 'Telegram арқылы тапсырыс',
+    channel: 'Telegram-арнамыз — жаңалықтар мен дроптар',
+    msg: 'Ас-саля́му ‘алейкум (السلام عليكم — сізге бейбітшілік)!\nTAWAKKUL тапсырыс / алдын ала тапсырыс бергім келеді.\nТауар: \nӨлшем: \nҚала: ',
   },
-  {
-    key: 'tgch',
-    Icon: MegaphoneIcon,
-    label: 'Telegram-канал',
-    href: `https://t.me/${TG_CHANNEL}`,
-    iconBg: '#229ED9',
+  en: {
+    hint: 'We reply within minutes — we’ll help with sizing and place your order',
+    wa: 'Order via WhatsApp',
+    tg: 'Order via Telegram',
+    channel: 'Our Telegram channel — news & drops',
+    msg: 'Assalamu alaikum (السلام عليكم — peace be upon you)!\nI’d like to order / pre-order from TAWAKKUL.\nItem: \nSize: \nCity / country: ',
   },
-]
+} as const
 
 const NEW_T = {
   ru: { badge: 'New', text: 'HOODIE TAWAKKUL — в наличии' },
@@ -66,6 +66,7 @@ const NEW_T = {
 
 export function StorefrontHero() {
   const { t, language } = useI18n()
+  const h = HERO_ORDER_T[language]
 
   return (
     // Компактный первый экран (~72% высоты): товары начинаются уже на первом экране,
@@ -136,15 +137,45 @@ export function StorefrontHero() {
           </Link>
         </motion.div>
 
-        {/* Главное действие — смотреть товары */}
-        <motion.a
-          href="#collection"
+        {/* Главное действие — заказ в мессенджере (привычно для СНГ) */}
+        <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.45 }}
-          className="group flex w-full items-center justify-center gap-2 py-4 bg-white text-black hover:bg-white/90 transition-all duration-300 active:scale-[0.99]"
+          className="space-y-2.5"
         >
-          <span className="text-[13px] font-semibold tracking-[0.15em] uppercase">
+          <p className="text-[12px] text-white/70 mb-1">{h.hint}</p>
+          <a
+            href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(h.msg)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex w-full items-center justify-center gap-3 py-4 text-white font-semibold text-[15px] shadow-lg shadow-black/30 active:scale-[0.98] transition-transform"
+            style={{ backgroundColor: '#25D366' }}
+          >
+            <WhatsAppIcon className="h-5 w-5" />
+            {h.wa}
+          </a>
+          <a
+            href={`https://t.me/${TG_BOT}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex w-full items-center justify-center gap-3 py-4 text-white font-semibold text-[15px] shadow-lg shadow-black/30 active:scale-[0.98] transition-transform"
+            style={{ backgroundColor: '#229ED9' }}
+          >
+            <TelegramIcon className="h-5 w-5" />
+            {h.tg}
+          </a>
+        </motion.div>
+
+        {/* Второе действие — посмотреть товары */}
+        <motion.a
+          href="#collection"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.6, delay: 0.6 }}
+          className="mt-3 flex w-full items-center justify-center gap-2 py-3.5 border border-white/30 bg-black/30 backdrop-blur-sm text-white hover:bg-white hover:text-black transition-colors"
+        >
+          <span className="text-[12px] font-semibold tracking-[0.15em] uppercase">
             {t.storefront.viewCollection}
           </span>
           <motion.span
@@ -156,27 +187,18 @@ export function StorefrontHero() {
           </motion.span>
         </motion.a>
 
-        {/* Связь — компактные иконки, не мешают перейти к товарам */}
-        <motion.div
+        <motion.a
+          href={`https://t.me/${TG_CHANNEL}`}
+          target="_blank"
+          rel="noopener noreferrer"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.6 }}
-          className="mt-5 flex items-center justify-center gap-3"
+          transition={{ duration: 0.6, delay: 0.7 }}
+          className="mt-4 inline-flex items-center gap-2 text-[12px] text-white/55 hover:text-white transition-colors"
         >
-          {CONTACT_LINKS.map(({ key, Icon, label, href }) => (
-            <a
-              key={key}
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={label}
-              title={label}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/30 backdrop-blur-sm text-white/75 hover:text-white hover:border-white/50 transition-colors"
-            >
-              <Icon className="h-[18px] w-[18px]" />
-            </a>
-          ))}
-        </motion.div>
+          <MegaphoneIcon className="h-4 w-4" />
+          {h.channel}
+        </motion.a>
       </div>
     </section>
   )

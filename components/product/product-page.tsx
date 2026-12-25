@@ -251,11 +251,12 @@ export function ProductPage({ product, tagline, blocks }: ProductPageProps) {
         : `${SALAM}\nХочу ${linePre ? 'оформить предзаказ' : 'заказать'}: ${product.name}${colorPart}\nРазмер: ${selectedSize} · ${quantity} шт.\nЦена: ${main.price}`
   const orderWaHref = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(orderMsg)}`
   const orderTgHref = `https://t.me/${TG_BOT}?text=${encodeURIComponent(orderMsg)}`
-  const MSG_T = {
-    ru: 'Или закажите в мессенджере — ответим быстро',
-    kk: 'Немесе мессенджер арқылы тапсырыс беріңіз — тез жауап береміз',
-    en: 'Or order via messenger — we reply fast',
+  const ORDER_BTN_T = {
+    ru: { wa: 'Заказать через WhatsApp', tg: 'Заказать через Telegram', or: 'или оформите на сайте' },
+    kk: { wa: 'WhatsApp арқылы тапсырыс', tg: 'Telegram арқылы тапсырыс', or: 'немесе сайтта рәсімдеңіз' },
+    en: { wa: 'Order via WhatsApp', tg: 'Order via Telegram', or: 'or check out on the website' },
   } as const
+  const lang: keyof typeof ORDER_BTN_T = language === 'kk' ? 'kk' : language === 'en' ? 'en' : 'ru'
   const SIZE_MODE_T = {
     ru: { pre: 'предзаказ', stock: 'в наличии' },
     kk: { pre: 'алдын ала тапсырыс', stock: 'қоймада бар' },
@@ -751,43 +752,42 @@ export function ProductPage({ product, tagline, blocks }: ProductPageProps) {
                         </Button>
                       ) : (
                         <>
-                          <Button
-                            onClick={handleBuyNow}
-                            className="w-full bg-white text-black hover:bg-white/90 py-6 text-sm font-medium transition-colors"
+                          {/* Главное — заказ в мессенджере, товар и размер подставятся сами */}
+                          <a
+                            href={orderWaHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex w-full items-center justify-center gap-3 py-4 text-[15px] font-semibold text-white active:scale-[0.98] transition-transform"
+                            style={{ backgroundColor: '#25D366' }}
                           >
-                            {linePre ? t.status.preorderCta : t.quickOrder.buyNow}
-                          </Button>
-                          <Button
-                            onClick={handleAddToCart}
-                            variant="outline"
-                            className="w-full border-white/15 text-white hover:bg-white hover:text-black py-6 text-sm transition-colors"
+                            <WhatsAppIcon className="h-5 w-5" />
+                            {ORDER_BTN_T[lang].wa}
+                          </a>
+                          <a
+                            href={orderTgHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex w-full items-center justify-center gap-3 py-4 text-[15px] font-semibold text-white active:scale-[0.98] transition-transform"
+                            style={{ backgroundColor: '#229ED9' }}
                           >
-                            {linePre ? po.addToCart : t.quickOrder.addToCart}
-                          </Button>
-                          <div className="pt-3">
-                            <p className="text-[11px] text-white/45 text-center mb-2.5">{MSG_T[language as keyof typeof MSG_T] ?? MSG_T.ru}</p>
-                            <div className="grid grid-cols-2 gap-2.5">
-                              <a
-                                href={orderWaHref}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex items-center justify-center gap-2 py-3.5 text-[13px] font-semibold text-white active:scale-[0.98] transition-transform"
-                                style={{ backgroundColor: '#25D366' }}
-                              >
-                                <WhatsAppIcon className="h-4.5 w-4.5" />
-                                WhatsApp
-                              </a>
-                              <a
-                                href={orderTgHref}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex items-center justify-center gap-2 py-3.5 text-[13px] font-semibold text-white active:scale-[0.98] transition-transform"
-                                style={{ backgroundColor: '#229ED9' }}
-                              >
-                                <TelegramIcon className="h-4.5 w-4.5" />
-                                Telegram
-                              </a>
-                            </div>
+                            <TelegramIcon className="h-5 w-5" />
+                            {ORDER_BTN_T[lang].tg}
+                          </a>
+                          <p className="text-[11px] text-white/45 text-center pt-2">{ORDER_BTN_T[lang].or}</p>
+                          <div className="grid grid-cols-2 gap-2.5">
+                            <Button
+                              onClick={handleBuyNow}
+                              className="w-full bg-white text-black hover:bg-white/90 py-5 text-[13px] font-medium transition-colors"
+                            >
+                              {linePre ? t.status.preorderCta : t.quickOrder.buyNow}
+                            </Button>
+                            <Button
+                              onClick={handleAddToCart}
+                              variant="outline"
+                              className="w-full border-white/15 text-white hover:bg-white hover:text-black py-5 text-[13px] transition-colors"
+                            >
+                              {linePre ? po.addToCart : t.quickOrder.addToCart}
+                            </Button>
                           </div>
                         </>
                       )}
@@ -905,12 +905,28 @@ export function ProductPage({ product, tagline, blocks }: ProductPageProps) {
                 {t.status.soldOut}
               </Button>
             ) : (
-              <Button
-                onClick={handleBuyNow}
-                className="bg-white text-black hover:bg-white/90 px-6 font-medium"
-              >
-                {linePre ? t.status.preorderCta : t.quickOrder.buyNow}
-              </Button>
+              <div className="flex items-stretch gap-2">
+                <a
+                  href={orderWaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 px-4 py-2.5 text-[13px] font-semibold text-white active:opacity-80"
+                  style={{ backgroundColor: '#25D366' }}
+                >
+                  <WhatsAppIcon className="h-4 w-4" />
+                  WhatsApp
+                </a>
+                <a
+                  href={orderTgHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Telegram"
+                  className="flex items-center justify-center px-3 text-white active:opacity-80"
+                  style={{ backgroundColor: '#229ED9' }}
+                >
+                  <TelegramIcon className="h-4 w-4" />
+                </a>
+              </div>
             )}
           </div>
         )}
